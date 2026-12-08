@@ -8,7 +8,9 @@ set -euo pipefail
 
 IPA=ipa.mokey.test
 DEMO_PASSWORD="demo-Passw0rd"
-# Far-future expiry: FreeIPA expires every password an admin sets
+# Far-future expiry: FreeIPA expires every password an admin sets. FreeIPA
+# 4.13.6+ refuses one beyond the policy's max life, so the demo's global
+# policy is set to never expire first
 NO_EXPIRY=20380101000000Z
 
 # Minimal client config for the ipa CLI, without enrolling this container
@@ -76,6 +78,7 @@ ipa_ privilege-add-permission 'Mokey UPG Read' --permissions='System: Read UPG D
 ipa_ role-add-privilege 'Mokey User Manager' --privileges='Mokey UPG Read'
 
 echo "Creating demo users and groups..."
+ipa_ pwpolicy-mod --maxlife=0
 for u in demo:Demo:User alice:Alice:Sponsor; do
     IFS=: read -r login first last <<<"$u"
     if ! ipa user-show "$login" >/dev/null 2>&1; then
