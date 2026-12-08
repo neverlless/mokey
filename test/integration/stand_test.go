@@ -211,8 +211,9 @@ func newUser(t *testing.T) *testUser {
 		t.Fatalf("user-add: %s: %s", err, out)
 	}
 	cleanupUser(t, u.uid)
-	// An admin-set password is born expired; skip the forced change
-	mustIPA(t, "user-mod", u.uid, "--setattr=krbPasswordExpiration=20380101000000Z")
+	// An admin-set password is born expired; skip the forced change. FreeIPA
+	// 4.13.6+ refuses an expiry beyond the password policy's max life
+	mustIPA(t, "user-mod", u.uid, "--setattr=krbPasswordExpiration="+time.Now().UTC().AddDate(0, 0, 30).Format("20060102150405Z"))
 	joinPolicy(t, u.uid)
 	return u
 }
