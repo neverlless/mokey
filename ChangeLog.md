@@ -1,5 +1,18 @@
 # Mokey ChangeLog
 
+## [v2.14.2] - 2026-12-08
+
+- Signing in with a password an admin just reset now shows the
+  change-password form where FreeIPA's web login wrongly answers "invalid
+  password" (kinit with FAST armor failing on `kadmin/changepw`): mokey asks
+  the KDC whether the password is expired and correct (goipa v1.2.1, #100).
+  For such a user a wrong password counts twice towards the lockout. Users
+  whose auth type requires FAST, OTP, RADIUS, an external IdP or a passkey
+  still see "invalid credentials"
+- Dependencies: goipa 1.2.1, fasthttp 1.81, go-redis 9.24, Google API client
+  0.317, branca 2.0.10; Astro 7.4.14, Starlight 0.43.2 and Mermaid 12.4 for
+  the documentation site
+
 ## [v2.14.1] - 2026-11-25
 
 - Single-use mail links (invite, password reset, account verification,
