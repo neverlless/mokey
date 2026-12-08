@@ -9,6 +9,17 @@
   For such a user a wrong password counts twice towards the lockout. Users
   whose auth type requires FAST, OTP, RADIUS, an external IdP or a passkey
   still see "invalid credentials"
+- With `accounts.staged_signup`, a new account keeps its signup password
+  on FreeIPA 4.13.6+ and on RHEL 9 builds from 4.13.4-1.el9_9.2 (current
+  `freeipa-server` images). FreeIPA now refuses a password expiry past the
+  last password change plus the policy's max lifetime; mokey counted from
+  activation, so the user had to change the password at first login and
+  mokey logged "Failed to clear new-password expiry". mokey now counts from
+  the password change at signup
+- The demo stand seeds again on these FreeIPA versions: its setup step
+  failed with "krbPasswordExpiration is beyond the password policy maximum
+  life". The demo realm's global password policy now never expires
+  passwords
 - Dependencies: goipa 1.2.1, fasthttp 1.81, go-redis 9.24, Google API client
   0.317, branca 2.0.10; Astro 7.4.14, Starlight 0.43.2 and Mermaid 12.4 for
   the documentation site
