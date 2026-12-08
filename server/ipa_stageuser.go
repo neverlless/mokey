@@ -77,7 +77,15 @@ func clearNewPasswordExpiry(client *ipa.Client, username string) {
 	// expire, and an empty setattr value removes the attribute.
 	expiration := ""
 	if policy, err := pwPolicyShow(client, username); err == nil && policy.MaxLifeDays > 0 {
-		expiration = time.Now().UTC().AddDate(0, 0, policy.MaxLifeDays).Format(ipaDatetimeLayout)
+		// FreeIPA 4.13.6+ refuses an expiry past krbLastPwdChange + max life,
+		// and the password was set at signup, possibly days before approval
+		from := time.Now()
+		if e, _, err := ipa.Call[ipa.Entry](context.Background(), client, "user_show", []string{username}, ipa.Options{"all": true}); err == nil {
+			if changed := e.Time("krblastpwdchange"); !changed.IsZero() {
+				from = changed
+			}
+		}
+		expiration = from.UTC().AddDate(0, 0, policy.MaxLifeDays).Format(ipaDatetimeLayout)
 	}
 
 	_, err := client.Modify("user_mod", username).Set("krbPasswordExpiration", expiration).Run(context.Background())
