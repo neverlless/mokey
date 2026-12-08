@@ -6,9 +6,11 @@ import (
 	"time"
 
 	"github.com/gofiber/fiber/v3"
+	ipa "github.com/neverlless/goipa"
 	"github.com/neverlless/goipa/ipatest"
 	"github.com/spf13/viper"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 // stagedSignup posts the signup form (captcha disabled by the caller's config)
@@ -197,4 +199,23 @@ func TestStagedSignupDuplicateUsername(t *testing.T) {
 	}, nil)
 	assert.Equal(fiber.StatusBadRequest, resp.StatusCode)
 	assert.Contains(readBody(t, resp), "already exists")
+}
+
+// FreeIPA 4.13.6+ refuses an expiry past krbLastPwdChange + the policy's max
+// life, and an approval can come days after the signup set the password
+func TestStageUserActivateExpiryFromLastChange(t *testing.T) {
+	fake := ipatest.NewServer(t)
+	fake.AddStageUser("jesse", ipatest.User{First: "Jesse", Last: "Pink", Password: "test-secret-placeholder"})
+	changed := time.Now().UTC().AddDate(0, 0, -10).Truncate(time.Second)
+	fake.Handle("user_show", func(c ipatest.Call) (any, *ipa.IpaError) {
+		return map[string]any{"result": map[string]any{
+			"uid":              []string{c.Args[0]},
+			"krblastpwdchange": []map[string]string{{"__datetime__": changed.Format(ipaDatetimeLayout)}},
+		}}, nil
+	})
+
+	require.NoError(t, stageUserActivate(fake.ClientAs("admin"), "jesse"))
+	u := fakeUser(fake, "jesse")
+	require.NotNil(t, u)
+	assert.Equal(t, changed.AddDate(0, 0, 90), u.PasswdExpire.UTC())
 }
