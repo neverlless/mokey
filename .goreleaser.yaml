@@ -24,6 +24,11 @@ builds:
       - sqlite_omit_load_extension
       - osusergo
       - netgo
+    hooks:
+      post:
+        # an x86-64 binary must run on the baseline CPU (qemu64) of plain VMs (#102)
+        - cmd: sh -c '[ "{{ .Arch }}" != amd64 ] || qemu-x86_64 -cpu qemu64 "{{ .Path }}" --help >/dev/null'
+          output: true
 archives:
   - id: release
     wrap_in_directory: true
