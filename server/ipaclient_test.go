@@ -72,8 +72,8 @@ func TestIPAHTTPClientKeepsSessionsApart(t *testing.T) {
 	}
 
 	var wg sync.WaitGroup
-	errs := make(chan error, 300)
-	for i := range 300 {
+	errs := make(chan error, 90)
+	for i := range 90 { // under macOS' listen backlog of 128
 		uid := users[i%len(users)]
 		wg.Go(func() {
 			c, err := ipa.New(ipa.WithHost(fake.Host()), ipa.WithRealm(fake.Realm()), ipa.WithHTTPClient(hc))
