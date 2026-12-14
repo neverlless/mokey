@@ -14,7 +14,7 @@ permissions:
 jobs:
   goreleaser:
     name: GoReleaser
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -26,8 +26,8 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Install arm64 cross-compiler
-        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+      - name: Install arm64 cross-compiler and qemu
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user
 
       - name: Install syft
         uses: anchore/sbom-action/download-syft@v0.24.4
