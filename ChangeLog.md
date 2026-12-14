@@ -1,5 +1,15 @@
 # Mokey ChangeLog
 
+## [v2.14.3] - 2026-12-14
+
+- The x86-64 release binaries, `.deb` and `.rpm` packages run on CPUs
+  without AVX2 again, such as virtual machines with a baseline CPU model:
+  from v2.10.0 to v2.14.2 they exited with SIGILL at startup (#102, thanks
+  @Nihlus). The release build had moved to a newer build image; it is now
+  pinned, and every release and pull request checks that the binary starts
+  on a baseline x86-64 CPU. The container image and the COPR packages were
+  not affected
+
 ## [v2.14.2] - 2026-12-08
 
 - Signing in with a password an admin just reset now shows the
