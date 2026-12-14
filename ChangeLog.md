@@ -9,6 +9,8 @@
   pinned, and every release and pull request checks that the binary starts
   on a baseline x86-64 CPU. The container image and the COPR packages were
   not affected
+- Go 1.27.5 and golang.org/x/net 0.64.0: fixes GO-2026-7052 and the other
+  net/http and HTTP/2 issues of the Go security release
 
 ## [v2.14.2] - 2026-12-08
 
