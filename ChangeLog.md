@@ -1,5 +1,14 @@
 # Mokey ChangeLog
 
+## [v2.14.4] - 2026-12-15
+
+- mokey works with a hand-written krb5.conf that doesn't set
+  `forwardable = true`, as is common in containers: every FreeIPA call
+  failed with error 2100 "Credential cache is empty" because FreeIPA's
+  constrained delegation needs a forwardable ticket. Tickets are now
+  forwardable unless krb5.conf says `forwardable = false` (goipa v1.2.2,
+  #103, thanks @KaidenP)
+
 ## [v2.14.3] - 2026-12-14
 
 - The x86-64 release binaries, `.deb` and `.rpm` packages run on CPUs
