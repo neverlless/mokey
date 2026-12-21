@@ -79,3 +79,14 @@ func TestNavHidesEmptyAccessGroup(t *testing.T) {
 
 	assert.NotContains(t, readBody(t, tc.get("/account")), T("nav.group_access"))
 }
+
+// Each Kerberos (SPNEGO) call leaves a credential cache on the FreeIPA
+// server; the service account must reuse its session instead (#108).
+func TestAdminClientKeepsSession(t *testing.T) {
+	app, router, _ := newTestApp(t)
+	tc := newTestClient(t, app)
+
+	resp := tc.do(httptest.NewRequest(fiber.MethodGet, "/healthz", nil))
+	assert.Equal(t, fiber.StatusOK, resp.StatusCode)
+	assert.NotEmpty(t, router.adminClient.SessionID())
+}

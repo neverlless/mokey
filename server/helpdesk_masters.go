@@ -96,7 +96,6 @@ func (mc *masterClient) read(host string) (map[string]time.Time, error) {
 		if err != nil {
 			return nil, err
 		}
-		client.StickySession(false)
 		mc.client = client
 	}
 	if !mc.loggedIn {
