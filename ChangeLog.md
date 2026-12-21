@@ -1,5 +1,14 @@
 # Mokey ChangeLog
 
+## [v2.14.5] - 2026-12-21
+
+- mokey's service account keeps its FreeIPA session instead of signing in
+  with Kerberos on every call. Each such call left a credential cache in
+  `/run/ipa/ccaches` on the FreeIPA server, hundreds of thousands a week
+  with a frequent health check, until the disk filled up (#108, thanks
+  @thesefer). Delete the leftover `mokey~*` files there once after
+  upgrading
+
 ## [v2.14.4] - 2026-12-15
 
 - mokey works with a hand-written krb5.conf that doesn't set
