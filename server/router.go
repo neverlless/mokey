@@ -124,7 +124,6 @@ func NewRouter(storage fiber.Storage) (*Router, error) {
 		return nil, err
 	}
 
-	r.adminClient.StickySession(false)
 	r.warnMissingGroups()
 	r.warnSelfServiceManager()
 
